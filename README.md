@@ -1,6 +1,11 @@
-# Clamshell
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" width="100" alt="Clamshell logo">
+  </picture>
+</p>
 
-<img src="docs/logo.svg" width="80" alt="Clamshell logo">
+<h1 align="center">Clamshell</h1>
 
 Use your MacBook with the lid closed, even on battery. A small macOS menu bar app that also turns off the built-in display while a monitor is connected. Works with DisplayLink.
 
