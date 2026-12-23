@@ -34,7 +34,7 @@ Unplug the monitor and the built-in display comes back. Clamshell stops by itsel
 
 ## Troubleshooting
 
-- **Built-in display stays dark:** open Clamshell again from Spotlight, or restart your Mac.
+- **Built-in display stays dark after stopping:** keep Clamshell running, then close and reopen the lid. If that does not help, restart your Mac.
 - **Mac won't sleep:** run `sudo pmset -a disablesleep 0`.
 
 ## Compatibility
