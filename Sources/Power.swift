@@ -46,5 +46,5 @@ func setSleepDisabled(_ on: Bool) -> Bool {
 
 func wakeDisplays() {
     var id: IOPMAssertionID = 0
-    IOPMAssertionDeclareUserActivity("Scallop" as CFString, kIOPMUserActiveLocal, &id)
+    IOPMAssertionDeclareUserActivity("Clamshell" as CFString, kIOPMUserActiveLocal, &id)
 }
