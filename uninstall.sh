@@ -1,5 +1,5 @@
 #!/bin/bash
-# Removes Clamshell and restores normal sleep.
+# Removes Scallop and restores normal sleep.
 set -euo pipefail
 
 if [ "$(id -u)" -eq 0 ]; then
@@ -7,9 +7,9 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 # The app restores the display and sleep on exit
-if pkill -TERM -x Clamshell; then sleep 3; fi
+if pkill -TERM -x Scallop; then sleep 3; fi
 
 sudo pmset -a disablesleep 0
-sudo rm -f /etc/sudoers.d/clamshell
-rm -rf "$HOME/Applications/Clamshell.app"
+sudo rm -f /etc/sudoers.d/scallop
+rm -rf "$HOME/Applications/Scallop.app"
 echo "Removed."

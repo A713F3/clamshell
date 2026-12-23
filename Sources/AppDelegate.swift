@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             store.set(on, forKey: "awakeSet")
         } else {
             NSSound.beep()
-            NSLog("Clamshell: pmset failed, run install.sh again")
+            NSLog("Scallop: pmset failed, run install.sh again")
         }
         updateIcon()
     }
@@ -133,7 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func updateIcon() {
         let on = awake || screenOff
         item.button?.image = shellIcon(on: on)
-            ?? NSImage(systemSymbolName: "laptopcomputer", accessibilityDescription: "Clamshell")
+            ?? NSImage(systemSymbolName: "laptopcomputer", accessibilityDescription: "Scallop")
         item.button?.imagePosition = .imageOnly
         item.button?.imageScaling = .scaleNone
     }
@@ -151,7 +151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let active = awake || screenOff
         let low = batteryIsLow()
         // Stopping always works; starting would be undone by the next check
-        add(menu, active ? "Stop Clamshell" : "Start Clamshell", active || !low ? #selector(toggleAll) : nil)
+        add(menu, active ? "Stop Scallop" : "Start Scallop", active || !low ? #selector(toggleAll) : nil)
         if low { add(menu, "Battery below \(lowBattery)%, plug in to start", nil) }
         if screenOff && !hasRealExternal() { add(menu, "Waiting for a monitor, built-in display stays on", nil) }
         menu.addItem(.separator())
