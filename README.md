@@ -1,6 +1,6 @@
 # Clamshell
 
-<img src="Resources/icon-on.svg" width="60" alt="">
+<img src="docs/logo.svg" width="80" alt="Clamshell logo">
 
 Use your MacBook with the lid closed, even on battery. A small macOS menu bar app that also turns off the built-in display while a monitor is connected. Works with DisplayLink.
 
@@ -9,7 +9,7 @@ Use your MacBook with the lid closed, even on battery. A small macOS menu bar ap
 Requires the Xcode Command Line Tools (`xcode-select --install`).
 
 ```sh
-git clone <repo-url> clamshell
+git clone https://github.com/A713F3/clamshell.git
 cd clamshell
 ./install.sh
 ```
