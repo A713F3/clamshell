@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-// MARK: - Ekranlar
+// MARK: - Displays
 
 typealias SetEnabledFn = @convention(c) (OpaquePointer?, UInt32, Bool) -> Int32
 let setEnabledFn: SetEnabledFn? = {
@@ -21,7 +21,7 @@ func onlineInternal() -> CGDirectDisplayID? {
     onlineDisplays().first { CGDisplayIsBuiltin($0) != 0 }
 }
 
-// macOS hiç ekran kalmayınca "unkn"/"virt" kimlikli sahte bir ekran ekliyor; onu sayma.
+// With no displays left, macOS adds a placeholder identified as "unkn"/"virt". Ignore it.
 func hasRealExternal() -> Bool {
     onlineDisplays().contains {
         CGDisplayIsBuiltin($0) == 0
@@ -38,6 +38,6 @@ func setDisplay(_ id: CGDirectDisplayID, enabled: Bool) -> Bool {
         CGCancelDisplayConfiguration(cfg)
         return false
     }
-    // forSession: oturum kapanınca / yeniden başlatınca kendiliğinden geri döner
+    // forSession: reverts on its own after logout or restart. Never make this permanent.
     return CGCompleteDisplayConfiguration(cfg, .forSession) == .success
 }

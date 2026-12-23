@@ -3,10 +3,10 @@ import IOKit
 import IOKit.ps
 import IOKit.pwr_mgt
 
-let lowBattery = 20                       // pilde bu yüzdenin altında uykuya izin ver
-let maxClosedAlone: TimeInterval = 2 * 3600 // kapak kapalı + monitör yokken üst süre
+let lowBattery = 10                         // on battery, stop below this percentage
+let maxClosedAlone: TimeInterval = 2 * 3600 // longest run with the lid closed and no monitor
 
-// MARK: - Sistem durumu
+// MARK: - System state
 
 func lidClosed() -> Bool {
     let svc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))

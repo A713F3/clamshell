@@ -1,6 +1,6 @@
 import AppKit
 
-// MARK: - Uygulama
+// MARK: - App
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -8,13 +8,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var timer: Timer?
     var termSignal: DispatchSourceSignal?
 
-    var awake = false          // uyku kapalı mı
-    var screenOff = false      // iç ekran kapalı istensin mi
-    var externalTicks = 0      // monitör üst üste kaç kontroldür var
-    var aloneSince: Date?      // kapak kapalı + monitör yok, ne zamandır
+    var awake = false          // sleep is disabled
+    var screenOff = false      // built-in display should be off
+    var externalTicks = 0      // consecutive checks that saw a monitor
+    var aloneSince: Date?      // lid closed with no monitor since
     var darkened = false
 
-    var weDisabled: Bool {     // iç ekranı biz mi kapattık (çökmeye karşı kalıcı)
+    var weDisabled: Bool {     // we turned the display off (persisted for crash recovery)
         get { store.bool(forKey: "weDisabled") }
         set { store.set(newValue, forKey: "weDisabled") }
     }
@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         s.resume()
         termSignal = s
 
-        // Önceki çalışma yarıda kaldıysa uykuyu geri aç
+        // Re-enable sleep if the previous run did not exit cleanly
         if store.bool(forKey: "awakeSet"), setSleepDisabled(false) { store.set(false, forKey: "awakeSet") }
 
         let menu = NSMenu()
@@ -45,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tick()
     }
 
-    // Kurtarma: uygulama açıkken Spotlight'tan tekrar açılırsa her şeyi normale döndür
+    // Recovery: opening the app again while it is running restores everything
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool {
         stopAll()
         return false
@@ -53,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ n: Notification) { stopAll() }
 
-    // MARK: Mantık
+    // MARK: Logic
 
     func tick() {
         let lid = lidClosed()
@@ -87,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func syncInternal(lid: Bool, external: Bool) {
         let online = onlineInternal()
         if screenOff && external {
-            // Monitör en az iki kontroldür duruyorsa kapat
+            // Only turn off once the monitor has been there for two checks
             if let id = online, externalTicks >= 2 {
                 weDisabled = true
                 if !setDisplay(id, enabled: false) { weDisabled = false }
@@ -95,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else if online != nil {
             weDisabled = false
         } else if weDisabled || !lid {
-            // Kapak kapalıyken macOS'in kendi clamshell davranışıyla kavga etme: bir kez dene
+            // Lid closed: try once, do not fight macOS's own clamshell behavior
             if setDisplay(internalID, enabled: true) && lid { weDisabled = false }
         }
     }
@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             store.set(on, forKey: "awakeSet")
         } else {
             NSSound.beep()
-            NSLog("Clamshell: pmset çalışmadı, kurulumu tekrar çalıştır")
+            NSLog("Clamshell: pmset failed, run install.sh again")
         }
         updateIcon()
     }
@@ -128,7 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if lid { run("/usr/bin/pmset", ["sleepnow"]) }
     }
 
-    // MARK: Menü
+    // MARK: Menu
 
     func updateIcon() {
         let on = awake || screenOff
@@ -148,19 +148,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        add(menu, awake || screenOff ? "Clamshell'i Durdur" : "Clamshell'i Başlat", #selector(toggleAll))
-        if screenOff && !hasRealExternal() { add(menu, "Monitör bekleniyor, iç ekran açık", nil) }
+        let active = awake || screenOff
+        let low = batteryIsLow()
+        // Stopping always works; starting would be undone by the next check
+        add(menu, active ? "Stop Clamshell" : "Start Clamshell", active || !low ? #selector(toggleAll) : nil)
+        if low { add(menu, "Battery below \(lowBattery)%, plug in to start", nil) }
+        if screenOff && !hasRealExternal() { add(menu, "Waiting for a monitor, built-in display stays on", nil) }
         menu.addItem(.separator())
-        add(menu, "İç ekranı kapat", #selector(toggleScreen), on: screenOff)
-        add(menu, "Uykuyu engelle", #selector(toggleAwake), on: awake)
+        add(menu, "Turn off built-in display", #selector(toggleScreen), on: screenOff)
+        add(menu, "Prevent sleep", awake || !low ? #selector(toggleAwake) : nil, on: awake)
         menu.addItem(.separator())
-        add(menu, "Çık", #selector(quit))
+        add(menu, "Quit", #selector(quit))
     }
 
     @objc func toggleAll() {
-        if awake || screenOff { stopAll() } else { setAwake(true); setScreenOff(true) }
+        if awake || screenOff { stopAll() } else if !batteryIsLow() { setAwake(true); setScreenOff(true) }
     }
     @objc func toggleScreen() { setScreenOff(!screenOff) }
-    @objc func toggleAwake() { setAwake(!awake) }
+    @objc func toggleAwake() { if awake || !batteryIsLow() { setAwake(!awake) } }
     @objc func quit() { NSApp.terminate(nil) }
 }

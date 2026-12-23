@@ -1,6 +1,6 @@
 import AppKit
 
-// MARK: - Simge (SVG)
+// MARK: - Icon (SVG)
 
 func shellIcon(on: Bool) -> NSImage? {
     guard let url = Bundle.main.url(forResource: on ? "icon-on" : "icon-off", withExtension: "svg"),
